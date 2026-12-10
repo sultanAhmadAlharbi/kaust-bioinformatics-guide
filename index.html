@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bioinformatics Stage One Guide</title>
+<meta name="claude:search" content="An unofficial study guide for a university bioinformatics program's online stage, covering Linux and shell, Python essentials, R programming, NumPy, pandas and AnnData, statistics and quality control, and bulk RNA-seq with DESeq2. Learners read short notes and cheat sheets, take module quizzes with explanations, and sit a timed mixed practice exam. The header is a sequencer chromatogram whose coloured peaks fill in as quizzes are passed, with an exam countdown.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study: calm, clear, a little proud of the science
+   IDEA a Sanger sequencing chromatogram: each module is a stretch of the read, called base by base as you learn
+   PICTURE a full-width four-colour trace (A green, C blue, G ink, T red); peaks for each module brighten with your best quiz score
+   COLOUR white ground, ink text, the four nucleotide colours as working colours; night is the same trace on near-black
+   TYPE Sora for titles, Inter for text, JetBrains Mono for code and base calls
+   LAYOUT title and countdown across the top, trace full width beneath, then modules; phone stacks title, trace, modules */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1015);--ink:light-dark(#141821,#e8ebf0);--mut:light-dark(#5b6472,#9aa3b2);--line:light-dark(#e3e6eb,#252a33);--card:light-dark(#f6f7f9,#151a22);--A:light-dark(#178a4a,#3ccf7e);--C:light-dark(#1f5fd6,#5b93ff);--G:light-dark(#141821,#e8ebf0);--T:light-dark(#d4163c,#ff5577);--ok:var(--A);--bad:var(--T)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.1;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px}
+h3{font-size:19px;margin:26px 0 8px}
+a{color:var(--C)}
+code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px}
+code{background:var(--card);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;line-height:1.5;margin:10px 0}
+pre code{background:none;padding:0}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+nav.top{position:relative;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+@media(min-width:900px){nav.top{position:sticky;top:0}}
+nav.top .wrap{display:flex;gap:4px;align-items:center;overflow-x:auto;padding:8px max(5vw,16px);max-width:none}
+nav.top a{flex:none;text-decoration:none;color:var(--ink);padding:10px 12px;border-radius:8px;font-weight:500;font-size:15px;min-height:44px;display:flex;align-items:center;gap:7px}
+nav.top a:hover{background:var(--card)}
+nav.top a[aria-current]{background:var(--ink);color:var(--bg)}
+nav.top .dot{width:9px;height:9px;border-radius:50%}
+.brand{font-family:Sora,sans-serif;font-weight:700;margin-right:8px;white-space:nowrap;flex:none}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 40px;align-items:end}
+.hero p{color:var(--mut);max-width:62ch;margin:12px 0 0}
+.by{margin-top:16px;font-size:15px}
+.by b{font-weight:600}
+.unof{font-size:13px;color:var(--mut);margin-top:6px}
+.count{display:flex;gap:18px;text-align:right}
+.count div{display:flex;flex-direction:column}
+.count b{font:700 clamp(30px,4vw,46px)/1 Sora,sans-serif;font-variant-numeric:tabular-nums}
+.count span{font-size:13px;color:var(--mut)}
+.count .lbl{justify-content:flex-end;font-size:14px;color:var(--mut);max-width:11em;text-align:right}
+.fig{position:relative;height:clamp(200px,28vw,300px);margin-top:26px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font-family:Inter,sans-serif}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:3px;vertical-align:middle;margin-right:6px}
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.mod{display:block;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;min-height:150px}
+.mod:hover{border-color:var(--mut)}
+.mod h3{margin:6px 0 6px}
+.mod p{margin:0;color:var(--mut);font-size:15px}
+.meter{height:6px;background:var(--line);border-radius:3px;margin-top:14px;overflow:hidden}
+.meter i{display:block;height:100%}
+.small{font-size:13px;color:var(--mut)}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px}
+@media(max-width:760px){.two,.hero{grid-template-columns:minmax(0,1fr)}.count{text-align:left}.count .lbl{text-align:left;justify-content:flex-start}}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.tl b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.tl .now{color:var(--T);font-weight:600}
+.check{list-style:none;padding:0;margin:0}
+.check li{border-top:1px solid var(--line)}
+.check label{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--A);flex:none}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 6px}
+button{font:inherit;color:inherit}
+.tab,.btn{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:500}
+.tab[aria-selected=true],.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:focus-visible,.tab:focus-visible,.opt:focus-visible,a:focus-visible{outline:3px solid var(--C);outline-offset:2px}
+.notes{max-width:76ch}
+.notes p,.notes li{max-width:70ch}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mut);font-size:14px}
+td:first-child{white-space:nowrap}
+.q{border-top:1px solid var(--line);padding:18px 0}
+.q .stem{font-weight:600;margin-bottom:10px}
+.q .tag{font-size:13px;color:var(--mut);font-weight:500}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;min-height:44px;padding:10px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;display:flex;gap:10px;align-items:flex-start}
+.opt:hover:not(:disabled){border-color:var(--mut)}
+.opt .k{font-family:"JetBrains Mono",monospace;color:var(--mut);flex:none}
+.opt.sel{border-color:var(--C);box-shadow:inset 0 0 0 1px var(--C)}
+.opt.right{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
+.opt.wrong{border-color:var(--bad);box-shadow:inset 0 0 0 1px var(--bad)}
+.opt:disabled{cursor:default}
+.why{margin-top:10px;padding:10px 14px;border-left:3px solid var(--ok);background:var(--card);border-radius:0 8px 8px 0;font-size:15px}
+.why.no{border-color:var(--bad)}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
+.score{font:700 22px Sora,sans-serif;font-variant-numeric:tabular-nums}
+.sticky{position:sticky;top:0;background:var(--bg);z-index:3}
+@media(min-width:900px){.sticky{top:61px}}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px;margin:16px 0}
+.res div{background:var(--card);border-radius:10px;padding:12px 14px}
+.res b{display:block;font:700 24px Sora,sans-serif}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}td:first-child{white-space:normal}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}.tl li{grid-template-columns:minmax(0,1fr);gap:2px}}
+@media(prefers-reduced-motion:no-preference){.trace path.p{transition:opacity .6s}}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Sections"><div class="wrap" id="nav"></div></nav>
+
+<main id="view-home">
+  <section class="band"><div class="wrap">
+    <div class="hero">
+      <div>
+        <h1>Bioinformatics Stage One, read base by base</h1>
+        <p>Notes, cheat sheets and quizzes for the three online courses: Linux Commands &amp; Shell Scripting, Python Programming Essentials, and the Bioinformatics course in R and Python. Then a mixed practice exam in the style of the placement test.</p>
+        <div class="by">Made by <b>Sultan A. Al-Salmi</b> · Questions or found an error? Message me on X: <a href="https://x.com/Sultan_AlSalmi1">@Sultan_AlSalmi1</a></div>
+        <div class="unof">Unofficial student study guide. Not made or checked by KAUST Academy. Always follow your official Coursera course and emails.</div>
+      </div>
+      <div class="count" id="count" aria-live="polite"></div>
+    </div>
+    <div class="fig" id="fig"><svg id="trace" class="trace" role="img" aria-label="Chromatogram of your progress across six modules"></svg></div>
+    <div class="legend"><span><i style="background:var(--A)"></i>A</span><span><i style="background:var(--C)"></i>C</span><span><i style="background:var(--G)"></i>G</span><span><i style="background:var(--T)"></i>T</span><span>Each stretch is one module. Its peaks fill in with your best quiz score.</span></div>
+  </div></section>
+
+  <section class="band" style="padding-top:0"><div class="wrap">
+    <h2>Modules</h2>
+    <div class="mods" id="mods"></div>
+  </div></section>
+
+  <section class="band" style="background:var(--card)"><div class="wrap two">
+    <div>
+      <h2>Program timeline, 2026–2027 cohort</h2>
+      <ul class="tl" id="tl"></ul>
+      <p class="small">The group's early timeline said 12 December for the placement exam; the later exam invite says Sunday 13 December, 2:00–4:00 pm Saudi time. Check the date in your own Coursera invite. All dates are provisional.</p>
+    </div>
+    <div>
+      <h2>Exam day checklist</h2>
+      <ul class="check" id="check"></ul>
+      <p class="small">Based on the rules in the exam invite. Ticks are saved in this browser only.</p>
+    </div>
+  </div></section>
+
+  <section class="band"><div class="wrap two">
+    <div>
+      <h2>How to use this guide</h2>
+      <p>Read a module's notes, keep its cheat sheet open, then take its quiz until you score 80% or more. Every answer explains why. When all six stretches of the trace are filled, sit the practice exam: 30 mixed questions, 45 minutes, no feedback until you submit.</p>
+      <p>The placement exam is multiple choice and tests understanding of the online stage content and related ideas. Expect code-reading questions such as "what does this print?", so practise tracing code by hand.</p>
+    </div>
+    <div>
+      <h2>Useful links</h2>
+      <ul>
+        <li><a href="https://www.coursera.org/organizations/kaust-uni/my-learning">Coursera: your KAUST courses</a></li>
+        <li><a href="https://academy.kaust.edu.sa/program/university-students/bioinformatics-specialization/">KAUST Academy program page</a></li>
+        <li><a href="https://pythontutor.com/">Python Tutor: watch code run step by step</a></li>
+        <li><a href="https://www.w3schools.com/python/python_quiz.asp">W3Schools Python quiz</a></li>
+        <li><a href="https://bioconductor.org/packages/release/bioc/vignettes/DESeq2/inst/doc/DESeq2.html">DESeq2 vignette (Bioconductor)</a></li>
+        <li><a href="https://anndata.readthedocs.io/">AnnData documentation</a></li>
+      </ul>
+    </div>
+  </div></section>
+</main>
+
+<main id="view-mod" hidden>
+  <section class="band"><div class="wrap">
+    <div class="small"><a href="#home">All modules</a></div>
+    <h1 id="m-title" style="margin-top:8px"></h1>
+    <p id="m-sub" style="color:var(--mut);max-width:70ch"></p>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-t="notes" id="t-notes">Notes</button>
+      <button class="tab" role="tab" data-t="sheet" id="t-sheet">Cheat sheet</button>
+      <button class="tab" role="tab" data-t="quiz" id="t-quiz">Quiz</button>
+    </div>
+    <div id="p-notes" class="notes"></div>
+    <div id="p-sheet" hidden></div>
+    <div id="p-quiz" hidden></div>
+  </div></section>
+</main>
+
+<main id="view-exam" hidden>
+  <section class="band"><div class="wrap">
+    <h1>Practice exam</h1>
+    <p style="color:var(--mut);max-width:70ch">30 questions drawn at random from every module, 45 minutes. Answers stay hidden until you submit, as in the real exam. Each new attempt draws a fresh set.</p>
+    <div id="exam"></div>
+  </div></section>
+</main>
+
+<footer class="band"><div class="wrap">Unofficial study guide written for students preparing for the KAUST Academy Bioinformatics program's online stage. Content is summarised in our own words; it is not official course material and contains no graded assignment solutions. Progress is stored only in this browser.<br>Made by Sultan A. Al-Salmi. Spotted a mistake or have a question? Message <a href="https://x.com/Sultan_AlSalmi1">@Sultan_AlSalmi1</a> on X.</div></footer>
+
+<script>
+{
+const MODS=[
+{id:'linux',name:'Linux & Shell',color:'var(--G)',sub:'Linux Commands & Shell Scripting: the file system, everyday commands, permissions, processes, pipes and bash scripts.',
+notes:`
+<h3>The file system is one tree</h3>
+<p>Everything hangs from the root <code>/</code>. Key folders: <code>/home</code> holds each user's personal files, <code>/root</code> is the administrator's home, <code>/bin</code> and <code>/usr/bin</code> hold programs, <code>/etc</code> holds configuration, <code>/tmp</code> temporary files, <code>/var</code> logs and changing data, <code>/dev</code> devices.</p>
+<p><code>~</code> means your home folder, <code>.</code> the current folder, <code>..</code> the parent. An <b>absolute</b> path starts at <code>/</code>; a <b>relative</b> path starts where you are.</p>
+<h3>Moving around and looking</h3>
+<pre><code>pwd              # print working directory
+ls -l            # long listing: permissions, owner, size, date
+ls -a            # include hidden files (names starting with .)
+ls -d */         # list only directories
+cd ~/data        # change directory
+cd ..            # up one level</code></pre>
+<h3>Files</h3>
+<pre><code>mkdir -p a/b/c   # make nested folders
+touch notes.txt  # create empty file / update timestamp
+cp src dst       # copy (cp -r for folders)
+mv old new       # move or rename
+rm file          # delete (rm -r folder) — no recycle bin!
+cat f; less f; head -n 5 f; tail -n 5 f</code></pre>
+<h3>Text tools and pipes</h3>
+<p>A pipe <code>|</code> sends one command's output into the next command. <code>&gt;</code> writes output to a file (overwrites), <code>&gt;&gt;</code> appends, <code>2&gt;</code> redirects errors.</p>
+<pre><code>grep -i "brca" genes.txt      # lines containing brca, any case
+grep -c ">" seqs.fasta        # count FASTA headers
+wc -l file                    # count lines
+sort names.txt | uniq -c      # count each distinct line
+cut -d"," -f2 table.csv       # 2nd comma-separated column</code></pre>
+<p><b>Watch out:</b> <code>uniq</code> only removes duplicates that are <i>next to each other</i>. On <code>cat cat dog cat</code> it gives <code>cat dog cat</code>. Sort first: <code>sort | uniq</code>.</p>
+<h3>Permissions</h3>
+<p><code>ls -l</code> shows e.g. <code>-rwxr-xr--</code>: owner, group, others, each with read (4), write (2), execute (1). <code>chmod 755 run.sh</code> gives the owner rwx (7) and everyone else r-x (5). <code>chmod +x run.sh</code> makes a script executable.</p>
+<h3>Processes</h3>
+<p><code>ps</code> lists processes, <code>top</code> shows them live, <code>kill PID</code> asks a process to stop (SIGTERM) and <code>kill -9 PID</code> forces it (SIGKILL). <code>command &amp;</code> runs in the background; <code>jobs</code>, <code>fg</code>, <code>bg</code> manage it.</p>
+<h3>Bash scripts</h3>
+<pre><code>#!/bin/bash
+# greet.sh — run with: ./greet.sh Sara
+name=$1                   # no spaces around =
+echo "Hello, $name"
+echo "Arguments given: $#"
+for f in *.fastq; do
+  echo "Processing $f"
+done
+if [ -f "data.csv" ]; then echo "found"; fi</code></pre>
+<p>The first line (the <b>shebang</b>) says which interpreter runs the file. <code>$1</code> is the first argument, <code>$#</code> the number of arguments, <code>$?</code> the exit status of the last command (0 means success).</p>
+<h3>Archives and scheduling</h3>
+<p><code>tar -czvf backup.tar.gz folder/</code> creates a gzip-compressed archive; <code>tar -xzvf backup.tar.gz</code> extracts it. <code>crontab -e</code> edits scheduled jobs; <code>0 2 * * * /home/me/backup.sh</code> runs every day at 02:00 (fields: minute, hour, day of month, month, day of week).</p>`,
+sheet:[['pwd','Show current folder'],['ls -l / -a / -d */','Long list / hidden files / directories only'],['cd ~ , cd ..','Home folder / parent folder'],['cp -r, mv, rm -r','Copy, move or rename, delete'],['cat, less, head, tail','Show files'],['grep -i -c -v','Search: ignore case, count, invert'],['wc -l','Count lines'],['sort | uniq -c','Count distinct lines'],['cut -d, -f2','Pick a column'],['> , >> , 2>','Write, append, redirect errors'],['chmod 755 / +x','Set permissions / make executable'],['ps, top, kill -9','List, monitor, force-stop process'],['tar -czvf / -xzvf','Create / extract .tar.gz'],['crontab -e','Schedule jobs'],['$1 $# $?','First arg, arg count, last exit code']]},
+{id:'python',name:'Python Essentials',color:'var(--C)',sub:'Python Programming Essentials: numbers, logic, strings, functions, conditionals and dates, the way the course tests them.',
+notes:`
+<h3>Numbers and operators</h3>
+<pre><code>7 / 2     # 3.5   true division always gives a float
+7 // 2    # 3     floor division (rounds down)
+-7 // 2   # -4    rounds DOWN, not toward zero
+7 % 3     # 1     remainder
+2 ** 3    # 8     power
+3 // 10.0 # 0.0   any float operand makes the result a float</code></pre>
+<p>Precedence: <code>**</code>, then <code>* / // %</code>, then <code>+ -</code>. Brackets first. So <code>2.0*(3%10)+(3//10.0)</code> is <code>2.0*3 + 0.0 = 6.0</code>.</p>
+<h3>Booleans and short-circuit logic</h3>
+<p><code>and</code> stops at the first false value; <code>or</code> stops at the first true value. This lets you guard risky code:</p>
+<pre><code>x = 0
+if x != 0 and 10 / x > 1:   # 10/x never runs, so no error
+    print("A")
+else:
+    print("Done")           # prints Done</code></pre>
+<p>Falsy values: <code>False, 0, 0.0, "", [], None</code>. Everything else is truthy, even <code>"0"</code>.</p>
+<h3>Variables, types and strings</h3>
+<pre><code>int("12") + 3     # 15
+"12" + 3          # TypeError: can't add str and int
+"bio" * 2         # 'biobio'
+s = "GATTACA"
+s[0], s[-1]       # 'G', 'A'
+s[1:4]            # 'ATT'  (stop index excluded)
+s.count("A")      # 3
+s.lower(), len(s) # 'gattaca', 7</code></pre>
+<h3>Functions</h3>
+<pre><code>def gc_content(seq):
+    """Fraction of G and C bases."""
+    seq = seq.upper()
+    return (seq.count("G") + seq.count("C")) / len(seq)</code></pre>
+<p>A function with no <code>return</code> returns <code>None</code>. Variables made inside a function are local to it.</p>
+<h3>Conditionals and loops</h3>
+<pre><code>if score >= 90:   grade = "A"
+elif score >= 80: grade = "B"
+else:             grade = "C"
+
+for i in range(2, 10, 3):  # 2, 5, 8
+    print(i)
+while n > 0:
+    n -= 1</code></pre>
+<h3>Lists</h3>
+<pre><code>a = [10, 20, 30, 40]
+a[1:3]          # [20, 30]
+a.append(50)    # changes the list in place
+b = a           # b is the SAME list, not a copy
+c = a[:]        # a real copy
+len([1, [2, 3], 4])  # 3 — the inner list counts as one item</code></pre>
+<h3>Dates</h3>
+<p>A year is a leap year if it divides by 4 and not by 100, or divides by 400: 2000 is a leap year, 1900 is not. With the <code>datetime</code> module, subtracting two <code>date</code> objects gives a <code>timedelta</code>; use <code>.days</code> for the number of days.</p>
+<pre><code>from datetime import date
+(date(2026, 12, 13) - date(2026, 12, 10)).days   # 3</code></pre>
+<p class="small">Tip: CodeSkulptor and Python Tutor let you run code line by line. Trace every quiz question on paper first, then check.</p>`,
+sheet:[['/ // % **','Divide (float), floor divide, remainder, power'],['int() float() str()','Convert types'],['and / or / not','Short-circuit logic'],['s[i], s[a:b], s[::-1]','Index, slice, reverse'],['s.upper() .count() .find()','String methods'],['len(x)','Length'],['range(start, stop, step)','Stop is excluded'],['def f(x): return ...','Define a function (no return gives None)'],['if / elif / else','Branching'],['list.append(x)','Add to list in place'],['b = a vs b = a[:]','Same list vs copy'],['(d2 - d1).days','Days between dates']]},
+{id:'r',name:'R Programming',color:'var(--T)',sub:'The R half of the Bioinformatics course: vectors, types, recycling, logical indexing, factors, lists, matrices, data frames and loops.',
+notes:`
+<h3>Vectors are the basic unit</h3>
+<pre><code>x <- c(3, 8, 1, 9)    # assign with <- (= also works)
+x[2]                  # 8 — R counts from 1, not 0
+length(x)             # 4
+x * 2                 # 6 16 2 18 (vectorised, no loop needed)
+seq(1, 10, by = 3)    # 1 4 7 10
+1:5                   # 1 2 3 4 5</code></pre>
+<h3>Types and class()</h3>
+<p><code>class()</code> tells you what a variable is: <code>class(5)</code> is <code>"numeric"</code>, <code>class(5L)</code> is <code>"integer"</code>, <code>class("a")</code> is <code>"character"</code>, <code>class(TRUE)</code> is <code>"logical"</code>. A vector holds one type only, so mixing coerces: <code>c(1, "a", TRUE)</code> becomes all character.</p>
+<h3>Recycling</h3>
+<p>When two vectors have different lengths, R repeats the shorter one.</p>
+<pre><code>c(1, 2, 3, 4) + c(10, 20)   # 11 22 13 24 — no warning (4 is a multiple of 2)
+c(1, 2, 3) + c(10, 20)      # 11 22 13 + a WARNING (3 is not a multiple of 2)</code></pre>
+<h3>Logical vectors and filtering</h3>
+<pre><code>x > 5             # FALSE TRUE FALSE TRUE
+x[x > 5]          # 8 9
+sum(x > 5)        # 2   (TRUE counts as 1)
+which(x > 5)      # 2 4 (positions)
+x > 2 & x < 9     # element-wise AND; | is OR, ! is NOT
+"BRCA1" %in% genes</code></pre>
+<h3>Missing values</h3>
+<p><code>NA</code> spreads: <code>mean(c(1, NA, 3))</code> is <code>NA</code>, but <code>mean(c(1, NA, 3), na.rm = TRUE)</code> is <code>2</code>. Test with <code>is.na()</code>.</p>
+<h3>Factors</h3>
+<p>Factors store categories (levels), e.g. treatment groups. By default levels are sorted alphabetically: <code>factor(c("low","high","low"))</code> has levels <code>high low</code>. Set the order with <code>factor(x, levels = c("low","high"))</code>; the first level is the reference in models.</p>
+<h3>Lists, matrices and data frames</h3>
+<pre><code>l <- list(gene = "TP53", counts = c(5, 9), ok = TRUE)  # mixed types allowed
+l$gene; l[["counts"]]
+
+m <- matrix(1:6, nrow = 2)   # fills BY COLUMN: rows are 1 3 5 / 2 4 6
+dim(m); t(m); m[1, ]          # dimensions, transpose, first row
+
+df <- data.frame(id = c("s1","s2"), expr = c(2.5, 7.1))
+df$expr; nrow(df); head(df); summary(df)
+df[df$expr > 5, ]            # rows where expr > 5</code></pre>
+<h3>Loops and functions</h3>
+<p>A for-loop repeats the same analysis for each item; a function packages it for reuse.</p>
+<pre><code>for (i in 1:3) print(i^2)    # 1 4 9
+double <- function(x) { x * 2 }
+sapply(1:3, double)          # 2 4 6</code></pre>`,
+sheet:[['x <- c(...)','Make a vector'],['x[1]','First element (R starts at 1)'],['class(x)','Type of x'],['length, sum, mean, sd','Basic summaries'],['na.rm = TRUE','Ignore NA'],['x[x > 5], which()','Filter, positions'],['%in%','Membership test'],['factor(x, levels=)','Categories with an order'],['list(a=1, b="x")','Mixed-type container'],['matrix(v, nrow=)','Fills by column'],['df$col, df[r, c]','Data frame access'],['nrow, ncol, dim, head','Size and preview'],['for (i in v) {}','Loop'],['f <- function(x) {}','Define a function'],['sapply, apply','Apply over elements / rows']]},
+{id:'pydata',name:'NumPy, pandas & AnnData',color:'var(--C)',sub:'The Python half of the Bioinformatics course: arrays, data frames and the AnnData object used for expression data.',
+notes:`
+<h3>NumPy arrays</h3>
+<p>An array holds numbers of one type and does maths element by element, much like an R vector.</p>
+<pre><code>import numpy as np
+a = np.array([1, 2, 3])
+a * 2                  # [2 4 6]
+a + np.array([10, 20, 30])   # [11 22 33]
+m = np.zeros((2, 3)); m.shape   # (2, 3) — rows, columns
+x = np.array([1, 5, 3, 8])
+x[x > 2]               # [5 3 8]  boolean mask, like x[x > 2] in R
+np.mean(x), np.std(x), np.log2(x + 1)</code></pre>
+<p>Why <code>log2(x + 1)</code>? Counts can be 0 and log of 0 is undefined; adding 1 (a pseudocount) avoids that. Remember Python indexes from 0, unlike R.</p>
+<h3>pandas DataFrames</h3>
+<pre><code>import pandas as pd
+df = pd.read_csv("expression.csv", index_col=0)
+df.head()              # first 5 rows
+df.shape               # (rows, columns)
+df["sample1"]          # one column (a Series)
+df.loc["TP53"]         # row by LABEL
+df.iloc[0]             # row by POSITION
+df[df["sample1"] > 10] # filter rows
+df.describe()          # count, mean, std, quartiles
+df.groupby("condition").mean()</code></pre>
+<h3>AnnData: the expression container</h3>
+<p>AnnData (used by scanpy) keeps a matrix and its labels together:</p>
+<ul>
+<li><code>adata.X</code>: the data matrix, observations × variables (usually <b>cells × genes</b>)</li>
+<li><code>adata.obs</code>: a DataFrame of metadata for each <b>observation</b> (cell or sample): cell type, condition, batch</li>
+<li><code>adata.var</code>: a DataFrame of metadata for each <b>variable</b> (gene): gene name, ID</li>
+<li><code>adata.shape</code> is <code>(n_obs, n_vars)</code>; <code>adata.obs_names</code> and <code>adata.var_names</code> are the labels</li>
+</ul>
+<pre><code>import anndata as ad
+adata = ad.AnnData(X=counts, obs=cell_meta, var=gene_meta)
+adata[adata.obs["condition"] == "stim", :]   # subset cells
+adata[:, ["CD4", "IL2"]]                     # subset genes</code></pre>
+<p>Memory hook: <b>obs</b> = observed things (rows), <b>var</b> = variables measured (columns).</p>`,
+sheet:[['np.array([...])','Make an array'],['a.shape','(rows, cols)'],['a * 2, a + b','Element-wise maths'],['a[a > 2]','Boolean mask filter'],['np.log2(x + 1)','Log with pseudocount'],['pd.read_csv()','Load a table'],['df.head(), .shape, .describe()','Preview, size, summary'],['df["col"]','Column as Series'],['df.loc[label] / .iloc[i]','Row by label / position'],['df.groupby(c).mean()','Summarise by group'],['adata.X','Matrix: cells × genes'],['adata.obs','Per-cell (observation) metadata'],['adata.var','Per-gene (variable) metadata']]},
+{id:'stats',name:'Statistics & QC',color:'var(--A)',sub:'The ideas behind the analysis: distributions, normality tests, correlation, PCA, multiple testing and data quality control.',
+notes:`
+<h3>Distributions and normality</h3>
+<p>Many tests assume data follow a normal (Gaussian) bell curve. The <b>Shapiro-Wilk test</b> checks this: a small p-value (below 0.05) means the data are unlikely to be normal. Histograms and Q-Q plots show the same visually. Count data are usually right-skewed, so we often log-transform them.</p>
+<h3>p-values</h3>
+<p>A p-value is the probability of seeing a result at least this extreme if the null hypothesis (no effect) were true. It is not the probability that the null is true. With 20,000 genes, about 1,000 would pass p &lt; 0.05 by chance alone, so we <b>adjust</b> p-values for multiple testing (Benjamini–Hochberg false discovery rate, reported as <code>padj</code>).</p>
+<h3>Correlation</h3>
+<ul>
+<li><b>Pearson</b>: measures a <i>linear</i> relationship; sensitive to outliers; assumes roughly normal data.</li>
+<li><b>Spearman</b>: works on <i>ranks</i>, so it captures any monotonic relationship and resists outliers.</li>
+<li>Both range from <b>−1</b> (perfect negative) through 0 (none) to <b>+1</b> (perfect positive).</li>
+<li>r = 0 means no <i>linear</i> relationship, not necessarily no relationship. Correlation does not prove causation.</li>
+</ul>
+<pre><code># R
+cor(x, y, method = "pearson"); cor(x, y, method = "spearman")
+shapiro.test(x)
+# Python
+from scipy import stats
+stats.pearsonr(x, y); stats.spearmanr(x, y); stats.shapiro(x)</code></pre>
+<h3>PCA</h3>
+<p><b>Principal Component Analysis</b> reduces many variables (thousands of genes) to a few new axes while keeping as much variance as possible. PC1 explains the most variance, PC2 the next most, and so on. Plotting samples on PC1 vs PC2 shows whether replicates cluster together and whether conditions separate, and exposes outliers and batch effects.</p>
+<h3>Quality control</h3>
+<ul>
+<li>Remove genes with very low counts across samples; they add noise and testing burden.</li>
+<li>Check library sizes (total counts per sample) for outliers.</li>
+<li>In single-cell data, cells with very few genes or a high percentage of mitochondrial reads are usually damaged or dying and are filtered out.</li>
+<li>Look before you test: boxplots (median, quartiles), histograms, PCA and sample correlation heatmaps.</li>
+</ul>`,
+sheet:[['Shapiro-Wilk','Tests normality; p < 0.05 means not normal'],['Pearson','Linear, uses values, outlier-sensitive'],['Spearman','Monotonic, uses ranks, robust'],['Correlation range','−1 to +1'],['p-value','P(data this extreme | no effect)'],['padj / FDR','p adjusted for many tests (Benjamini–Hochberg)'],['PCA','Fewer axes, most variance kept; PC1 is largest'],['Boxplot','Median, IQR, outliers'],['log transform','Tames right-skewed counts'],['QC filters','Low-count genes; high-mito or low-gene cells']]},
+{id:'rnaseq',name:'Bulk RNA-seq',color:'var(--T)',sub:'From reads to differentially expressed genes: the pipeline, the count matrix, and DESeq2, as in the course\'s CD4+ T-cell cytokine analysis.',
+notes:`
+<h3>The pipeline</h3>
+<ol>
+<li><b>Sequencing</b> produces FASTQ files. Each read takes 4 lines: an <code>@</code> header, the sequence, a <code>+</code> line, and per-base quality scores.</li>
+<li><b>Quality check</b> with FastQC; trim adapters and low-quality bases.</li>
+<li><b>Align</b> reads to a reference genome (STAR, HISAT2) or pseudo-align to a transcriptome (Salmon, kallisto).</li>
+<li><b>Count</b> reads per gene (featureCounts, HTSeq) to build a <b>count matrix</b>.</li>
+<li><b>Normalise and test</b> for differential expression (DESeq2, edgeR).</li>
+<li><b>Interpret</b>: volcano plots, heatmaps, pathway enrichment.</li>
+</ol>
+<p><b>Bulk</b> RNA-seq measures the average expression of all cells in a sample; <b>single-cell</b> RNA-seq measures each cell separately.</p>
+<h3>Two tables go into DESeq2</h3>
+<ul>
+<li><b>countData</b>: raw integer counts, genes in rows, samples in columns. Not TPM or already normalised values.</li>
+<li><b>colData</b> (phenotype matrix): one row per sample with its conditions. Its row names must match the count matrix's column names, in the same order.</li>
+</ul>
+<pre><code>library(DESeq2)
+dds <- DESeqDataSetFromMatrix(countData = ge_matrix,
+                              colData   = pheno_matrix,
+                              design    = ~ cytokine_condition)
+dds <- dds[rowSums(counts(dds)) >= 10, ]   # drop near-empty genes
+dds <- DESeq(dds)       # size factors, dispersions, Wald test
+res <- results(dds)     # log2FoldChange, pvalue, padj
+res[order(res$padj), ]  # most significant first
+vsd <- vst(dds); plotPCA(vsd, intgroup = "cytokine_condition")</code></pre>
+<p>The <b>design formula</b> names the metadata column whose effect you want to measure. To control for another factor such as donor, add it first: <code>~ donor + cytokine_condition</code>.</p>
+<h3>Reading the results</h3>
+<ul>
+<li><b>Size factors</b> correct for different sequencing depths between samples.</li>
+<li><b>log2FoldChange</b>: +1 means twice as high in the compared group, −1 means half, 0 means no change.</li>
+<li><b>padj</b>: the p-value adjusted for testing thousands of genes. A common cut-off is padj &lt; 0.05.</li>
+<li>A <b>volcano plot</b> puts log2 fold change on the x-axis and −log10(padj) on the y-axis; significant, strongly changed genes sit in the upper corners.</li>
+<li>A <b>PCA</b> of variance-stabilised counts (<code>vst</code> or <code>rlog</code>) checks that samples group by condition before you trust the test.</li>
+</ul>
+<h3>The course dataset in one line</h3>
+<p>CD4+ T cells are helper T cells that coordinate immune responses. Stimulating them with different cytokines pushes them toward different states, so comparing <code>cytokine_condition</code> groups reveals the genes each cytokine switches on or off.</p>`,
+sheet:[['FASTQ','4 lines per read: header, sequence, +, qualities'],['FastQC','Read quality report'],['STAR / HISAT2 / Salmon','Align or pseudo-align'],['featureCounts','Reads per gene into a count matrix'],['countData','Raw integer counts, genes × samples'],['colData','Sample metadata; rows match count columns'],['design = ~ condition','Variable to test'],['DESeq(dds)','Size factors, dispersion, Wald test'],['results(dds)','log2FoldChange, pvalue, padj'],['log2FC = 1','2× higher'],['padj < 0.05','Common significance cut-off'],['vst() + plotPCA()','Check sample clustering'],['Volcano plot','x: log2FC, y: −log10(padj)']]}
+];
+
+// [module, question, options, correct index, explanation]
+const Q=[
+['linux','Which directory holds the personal files of ordinary users?',['/etc','/home','/bin','/var'],1,'/home has one folder per user. /etc is configuration, /bin programs, /var logs and changing data.'],
+['linux','Which symbol is a shortcut for your home directory?',['/','.','~','..'],2,'~ expands to your home folder. / is the root, . the current folder, .. the parent.'],
+['linux','Which command lists only the directories in the current folder?',['ls -a','ls -l','ls -d */','ls -r'],2,'The */ pattern matches only directories, and -d lists them by name instead of showing their contents.'],
+['linux','How do you forcefully stop the process with PID 1234?',['kill 1234','kill -9 1234','stop 1234','ps -9 1234'],1,'-9 sends SIGKILL, which the process cannot ignore. Plain kill sends SIGTERM, a polite request.'],
+['linux','A file contains the lines cat, cat, dog, cat. What does uniq print?',['cat dog','cat dog cat','cat cat dog cat','dog cat'],1,'uniq removes only adjacent duplicates. To get each distinct line once, use sort | uniq.'],
+['linux','What does chmod 755 script.sh set?',['Owner rwx, group and others r-x','Everyone rwx','Owner rw-, others r--','Owner r-x, others rwx'],0,'7 = 4+2+1 = rwx for the owner; 5 = 4+1 = r-x for group and for others.'],
+['linux','Which operator appends output to the end of a file instead of overwriting it?',['>','>>','|','<'],1,'> overwrites, >> appends, | pipes into another command, < reads input from a file.'],
+['linux','In a bash script, what is $1?',['The script name','The number of arguments','The first argument','The exit status'],2,'$0 is the script name, $1 the first argument, $# the argument count, $? the last exit status.'],
+['linux','What is the first line #!/bin/bash in a script called and what does it do?',['A comment that is ignored','The shebang: it says which interpreter runs the script','It makes the file executable','It imports bash functions'],1,'The shebang tells the system to run the file with /bin/bash. Making it executable still needs chmod +x.'],
+['linux','Which command counts the lines in genes.txt?',['wc -l genes.txt','grep -l genes.txt','cat -n genes.txt','count genes.txt'],0,'wc -l counts lines. cat -n prints the file with line numbers but does not give a total.'],
+['linux','Which assignment is valid in bash?',['name = "Ali"','name="Ali"','$name="Ali"','set name "Ali"'],1,'Bash assignments have no spaces around =, and no $ on the left. Use $name to read the value.'],
+['linux','The cron line 0 2 * * * /home/me/backup.sh runs when?',['Every 2 minutes','At 02:00 every day','On the 2nd of every month','Every Tuesday'],1,'Fields are minute, hour, day of month, month, day of week: minute 0, hour 2, every day.'],
+['linux','Which command creates a gzip-compressed archive of folder/?',['tar -xzvf a.tar.gz folder/','tar -czvf a.tar.gz folder/','zip -x folder/','gzip -d folder/'],1,'c = create, z = gzip, v = verbose, f = file name. x would extract.'],
+['python','What is the result of 2.0*(3%10)+(3//10.0)?',['6','6.0','6.3','0.6'],1,'3%10 = 3, so 2.0*3 = 6.0; 3//10.0 = 0.0 (a float because 10.0 is a float). 6.0 + 0.0 = 6.0.'],
+['python','What does -7 // 2 evaluate to?',['-3','-3.5','-4','3'],2,'Floor division rounds down toward negative infinity: −3.5 becomes −4.'],
+['python','x = 0. What does this print?  if x != 0 and 10/x > 1: print("A")  else: print("Done")',['A','Done','ZeroDivisionError','Nothing'],1,'x != 0 is False, so and short-circuits and 10/x is never evaluated. The else branch prints Done.'],
+['python','What is the value of True or 1/0?',['True','ZeroDivisionError','False','1'],0,'or stops at the first truthy value, so 1/0 is never run.'],
+['python','What is bool("0")?',['False','True','0','Error'],1,'Only the empty string is falsy. "0" is a non-empty string, so it is truthy.'],
+['python','What does "12" + 3 do?',['Returns 15','Returns "123"','Raises a TypeError','Returns "15"'],2,'Python will not add a string and an integer. Use int("12") + 3 for 15 or "12" + str(3) for "123".'],
+['python','What is len([1, [2, 3], 4])?',['4','3','2','5'],1,'The inner list [2, 3] is a single element of the outer list.'],
+['python','What does list(range(2, 10, 3)) give?',['[2, 5, 8]','[2, 5, 8, 11]','[3, 6, 9]','[2, 4, 6, 8]'],0,'Start at 2, step 3, stop before 10: 2, 5, 8.'],
+['python','a = [1, 2]; b = a; b.append(3). What is a?',['[1, 2]','[1, 2, 3]','[3]','Error'],1,'b = a makes both names point to the same list, so appending through b changes a too.'],
+['python','A function has no return statement. What does calling it return?',['0','An error','None','An empty string'],2,'Python functions return None when they finish without a return.'],
+['python','Which year is a leap year?',['1900','2100','2000','2023'],2,'Divisible by 400, so 2000 is a leap year. 1900 and 2100 divide by 100 but not 400.'],
+['python','What is "GATTACA"[1:4]?',['"GAT"','"ATT"','"ATTA"','"TTA"'],1,'Indexes 1, 2, 3 (the stop index 4 is excluded): A, T, T.'],
+['python','What is the type of 3 // 1.0?',['int','float','str','bool'],1,'If either operand is a float, the result is a float: 3.0.'],
+['r','What does class(5) return in R?',['"integer"','"numeric"','"double5"','"number"'],1,'Plain numbers are numeric (double). Write 5L to get an integer.'],
+['r','x <- c(10, 20, 30). What is x[2]?',['10','20','30','NA'],1,'R indexes from 1, so x[2] is the second element, 20.'],
+['r','What is c(1, 2, 3, 4) + c(10, 20)?',['11 22 13 24 with no warning','11 22 with a warning','An error','11 22 33 44'],0,'The shorter vector is recycled (10, 20, 10, 20). 4 is a multiple of 2, so there is no warning.'],
+['r','What happens with c(1, 2, 3) + c(10, 20)?',['Error, lengths differ','11 22 13 with a warning','11 22 NA','11 22 with no warning'],1,'R still recycles but warns, because 3 is not a multiple of 2.'],
+['r','Which statement about lists in R is true?',['All elements must be the same type','Lists can hold elements of different types','Lists cannot be named','Lists are the same as vectors'],1,'Lists can mix numbers, strings, vectors, even other lists. Atomic vectors cannot.'],
+['r','What is the purpose of a factor?',['To store long text','To store categorical data with levels','To speed up loops','To store missing values'],1,'Factors represent categories such as treatment groups, with a fixed set of levels.'],
+['r','x <- c(3, 8, 1, 9). What does sum(x > 5) return?',['17','2','TRUE','8 9'],1,'x > 5 is FALSE TRUE FALSE TRUE; TRUE counts as 1, so the sum is 2.'],
+['r','What does mean(c(1, NA, 3)) return?',['2','NA','Error','4'],1,'Any NA makes the mean NA. Add na.rm = TRUE to get 2.'],
+['r','m <- matrix(1:6, nrow = 2). What is the first row?',['1 2 3','1 3 5','1 4','2 4 6'],1,'Matrices fill column by column: column 1 is 1,2; column 2 is 3,4; column 3 is 5,6.'],
+['r','What does c(1, "a", TRUE) become?',['A list','A character vector','A numeric vector','An error'],1,'A vector holds one type, so everything is coerced to the most general one: character.'],
+['r','What is the purpose of a for-loop?',['To define a new data type','To repeat the same analysis for each item','To install packages','To load data'],1,'A loop runs the same block for every element, for example every gene or every sample.'],
+['r','Which is the standard way to assign a vector in R?',['variable <- c(1, 2, 3)','variable == c(1, 2, 3)','c(1, 2, 3) -> = variable','variable := (1, 2, 3)'],0,'<- is the usual assignment operator and c() combines values into a vector.'],
+['pydata','In AnnData, what is the difference between .obs and .var?',['.obs is gene metadata, .var is cell metadata','.obs is cell (observation) metadata, .var is gene (variable) metadata','Both store the count matrix','.obs stores p-values'],1,'Rows of X are observations (cells), columns are variables (genes). .obs describes rows, .var describes columns.'],
+['pydata','What does adata.X hold?',['Only gene names','The main data matrix, cells × genes','Plot settings','Sample file paths'],1,'X is the expression matrix; obs and var label its rows and columns.'],
+['pydata','What is np.array([1, 2, 3]) * 2?',['[1, 2, 3, 1, 2, 3]','[2 4 6]','Error','6'],1,'NumPy multiplies element by element. A plain Python list would repeat instead.'],
+['pydata','x = np.array([1, 5, 3, 8]). What is x[x > 2]?',['[5 3 8]','[False True True True]','[1]','3'],0,'x > 2 makes a boolean mask; indexing with it keeps the matching elements.'],
+['pydata','What is np.zeros((2, 3)).shape?',['(3, 2)','(2, 3)','6','(2,)'],1,'shape is (rows, columns).'],
+['pydata','In pandas, what is the difference between df.loc and df.iloc?',['loc selects by label, iloc by integer position','loc is faster','iloc selects by label, loc by position','They are identical'],0,'df.loc["TP53"] uses the row label; df.iloc[0] uses position 0.'],
+['pydata','Why use np.log2(counts + 1) rather than np.log2(counts)?',['To make values negative','Because log of 0 is undefined','To double the counts','It is required by pandas'],1,'Zero counts are common; adding a pseudocount of 1 keeps the log defined.'],
+['pydata','Which pandas call gives count, mean, std and quartiles for each column?',['df.head()','df.describe()','df.info_stats()','df.mean()'],1,'describe() gives summary statistics; head() shows the first rows.'],
+['stats','What are the two main correlation methods and their range?',['Pearson and Spearman, −1 to +1','Pearson and Shapiro, 0 to 1','t-test and ANOVA, 0 to 100','Spearman and PCA, −10 to 10'],0,'Pearson (linear) and Spearman (rank) both run from −1 to +1.'],
+['stats','Which test checks whether data follow a Gaussian (normal) distribution?',['Pearson test','Shapiro-Wilk test','Chi-square test of independence','Wald test'],1,'Shapiro-Wilk tests normality; a small p-value suggests the data are not normal.'],
+['stats','What is the purpose of PCA?',['To test for differential expression','To reduce dimensionality while keeping as much variance as possible','To normalise library sizes','To align reads'],1,'PCA projects many variables onto a few principal components ordered by variance explained.'],
+['stats','Which correlation is more robust to outliers and captures monotonic, non-linear trends?',['Pearson','Spearman','Both equally','Neither'],1,'Spearman uses ranks, so one extreme value cannot dominate.'],
+['stats','A Pearson r of 0 means:',['The variables are independent','No linear relationship','Perfect negative relationship','The test failed'],1,'There could still be a curved relationship; r measures linearity only.'],
+['stats','Why do we adjust p-values in RNA-seq?',['To correct for differences in library size','Because testing thousands of genes produces many false positives by chance','Because counts are integers','To convert to log scale'],1,'With 20,000 tests, about 5% would pass p < 0.05 by chance. FDR adjustment (padj) controls this.'],
+['stats','In single-cell QC, what does a high percentage of mitochondrial reads in a cell usually suggest?',['A very healthy cell','A damaged or dying cell','A doublet of two cells','A T cell'],1,'Broken cells lose cytoplasmic RNA but keep mitochondrial transcripts, so their mito fraction rises.'],
+['stats','In a PCA plot, which component explains the most variance?',['The last one','PC1','PC2','They are equal'],1,'Components are ordered: PC1 explains the most variance, then PC2, and so on.'],
+['rnaseq','How do you create a DESeq2 dataset to test the effect of cytokine condition?',['dds <- DESeq(ge_matrix)','dds <- DESeqDataSetFromMatrix(countData = ge_matrix, colData = pheno_matrix, design = ~ cytokine_condition)','dds <- results(pheno_matrix)','dds <- vst(ge_matrix, ~ cytokine_condition)'],1,'DESeqDataSetFromMatrix takes the counts, the sample metadata and a design formula naming the variable to test.'],
+['rnaseq','What kind of values should countData contain for DESeq2?',['TPM values','Log-transformed values','Raw integer read counts','Z-scores'],2,'DESeq2 models raw counts and does its own normalisation with size factors.'],
+['rnaseq','What must be true of colData?',['It has one row per gene','Its row names match the count matrix column names, in order','It contains only numbers','It is optional'],1,'Each sample in the count matrix needs its metadata row, in the same order.'],
+['rnaseq','A gene has log2FoldChange = 1. What does that mean?',['It is 1% higher','It is about twice as high in the compared group','It is unchanged','It is significant'],1,'log2 of 2 is 1. Significance is a separate question, answered by padj.'],
+['rnaseq','How many lines does one read take in a FASTQ file?',['1','2','4','8'],2,'Header (@...), sequence, a + line, and the quality string.'],
+['rnaseq','What do DESeq2 size factors correct for?',['Gene length','Differences in sequencing depth between samples','Batch effects automatically','GC content'],1,'Size factors scale each sample so libraries of different sizes can be compared.'],
+['rnaseq','What is on the axes of a volcano plot?',['Mean expression vs variance','log2 fold change (x) vs −log10 adjusted p-value (y)','PC1 vs PC2','Sample vs gene'],1,'Big changes go left or right; strong significance goes up.'],
+['rnaseq','What is the correct order of a typical bulk RNA-seq pipeline?',['Count → align → QC → DE','QC → align → count → differential expression','Align → DE → QC → count','DE → count → align → QC'],1,'Check and trim reads, align them, count reads per gene, then test.'],
+['rnaseq','How does bulk RNA-seq differ from single-cell RNA-seq?',['Bulk measures each cell separately','Bulk measures the average expression across all cells in a sample','Bulk does not use sequencing','There is no difference'],1,'Bulk gives one profile per sample; single-cell gives one per cell.'],
+['rnaseq','Why run vst() and plotPCA() before trusting DESeq2 results?',['To align reads','To check that samples cluster by condition and spot outliers','To compute p-values','To remove genes'],1,'If replicates do not group together, batch effects or outliers may distort the test.']
+];
+
+// shuffle each question's options once per visit so the right answer isn't always in the same slot
+Q.forEach(q=>{const o=q[2].map((t,k)=>[t,k===q[3]]);for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]];}q[2]=o.map(x=>x[0]);q[3]=o.findIndex(x=>x[1]);});
+const KEY='kbsg-v1';
+let store={best:{},check:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)store=Object.assign(store,s);}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const byMod=id=>Q.filter(q=>q[0]===id);
+const best=id=>store.best[id]||0;
+
+const TIMELINE=[['5 Dec 2026','Deadline to finish the online Coursera courses'],['13 Dec 2026','Placement exam, 2:00–4:00 pm Saudi time, online and proctored on Coursera, 90 minutes'],['9–14 Jan 2027','Stage two: Introduction Stage'],['22–27 Mar 2027','Stage three: Advanced Stage'],['May–Jun 2027','Stage four: Summer Programs'],['Sep 2027','Closing ceremony']];
+const CHECK=['Laptop or desktop with Google Chrome, webcam and microphone','Only one screen connected','National ID, Iqama or passport ready to show the camera','Face fully visible (hijab allowed, niqab not)','No headphones or earbuds','Practice exam in Module 1 of the exam course done to test the platform','Start by 2:30 pm to get the full 90 minutes; it auto-submits at 4:00 pm','If disconnected, rejoin the same exam straight away'];
+
+function nav(cur){
+  const items=[['home','Overview',null],...MODS.map(m=>[m.id,m.name,m.color]),['exam','Practice exam',null]];
+  $('nav').innerHTML='<span class="brand">Stage One</span>'+items.map(([id,n,c])=>`<a href="#${id}"${cur===id?' aria-current="page"':''}>${c?`<i class="dot" style="background:${c}"></i>`:''}${n}</a>`).join('');
+}
+
+function countdown(){
+  const t=new Date('2026-12-13T14:00:00+03:00')-Date.now();
+  const el=$('count');
+  if(t<=0){el.innerHTML='<div class="lbl">The placement exam window has opened or passed. Good luck!</div>';return;}
+  const d=Math.floor(t/864e5),h=Math.floor(t/36e5)%24,m=Math.floor(t/6e4)%60;
+  el.innerHTML=`<div class="lbl">Until the placement exam, 13 Dec, 2 pm (UTC+3)</div><div><b>${d}</b><span>days</span></div><div><b>${h}</b><span>hours</span></div><div><b>${m}</b><span>min</span></div>`;
+}
+
+const svg=$('trace');
+function drawTrace(){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  const top=28,base=H-34,n=MODS.length,seg=W/n,bases=['A','C','G','T'];
+  let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  let out=`<line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="var(--line)"/>`;
+  const per=Math.max(4,Math.round(seg/(W<520?22:30)));
+  MODS.forEach((m,i)=>{
+    const x0=i*seg,sc=best(m.id),step=seg/per;let calls='';
+    out+=`<a href="#${m.id}" aria-label="${esc(m.name)}, best score ${sc}%">`;
+    out+=`<rect x="${x0}" y="0" width="${seg}" height="${H}" fill="transparent"/>`;
+    for(let k=0;k<per;k++){
+      const b=bases[Math.floor(rnd()*4)],cx=x0+step*(k+.5),hgt=(base-top)*(.45+rnd()*.55),w=step*.62;
+      const filled=(k+.5)/per<=sc/100;
+      out+=`<path class="p" d="M${cx-w} ${base} C${cx-w*.45} ${base} ${cx-w*.35} ${base-hgt} ${cx} ${base-hgt} C${cx+w*.35} ${base-hgt} ${cx+w*.45} ${base} ${cx+w} ${base}" fill="var(--${b})" fill-opacity="${filled?.28:.05}" stroke="var(--${b})" stroke-width="${filled?2:1.2}" opacity="${filled?1:.32}"/>`;
+      calls+=`<text x="${cx}" y="16" text-anchor="middle" font-size="12" class="mono" fill="var(--${b})" opacity="${filled?1:.35}" style="font-family:'JetBrains Mono',monospace">${b}</text>`;
+    }
+    out+=calls;
+    if(i)out+=`<line x1="${x0}" x2="${x0}" y1="${top}" y2="${base+6}" stroke="var(--line)" stroke-dasharray="3 4"/>`;
+    const label=seg<m.name.length*8+50?m.name.split(/[ ,&]/)[0]:m.name;
+    if(W>=520)out+=`<text x="${x0+8}" y="${H-12}" font-size="13" font-weight="600" fill="var(--ink)">${esc(label)}</text><text x="${x0+seg-8}" y="${H-12}" font-size="13" text-anchor="end" fill="var(--mut)">${sc}%</text>`;
+    out+='</a>';
+  });
+  svg.innerHTML=out;
+}
+const traceRO=new ResizeObserver(drawTrace);traceRO.observe(svg);
+
+function renderHome(){
+  $('mods').innerHTML=MODS.map(m=>`<a class="mod" href="#${m.id}"><span class="small">${byMod(m.id).length} questions</span><h3>${m.name}</h3><p>${m.sub}</p><div class="meter"><i style="width:${best(m.id)}%;background:${m.color}"></i></div><div class="small" style="margin-top:6px">Best quiz score ${best(m.id)}%</div></a>`).join('')+`<a class="mod" href="#exam"><span class="small">30 mixed questions, 45 min</span><h3>Practice exam</h3><p>Exam conditions: no feedback until you submit, results broken down by module.</p><div class="meter"><i style="width:${store.best.exam||0}%;background:var(--ink)"></i></div><div class="small" style="margin-top:6px">Best score ${store.best.exam||0}%</div></a>`;
+  $('tl').innerHTML=TIMELINE.map(([d,t],i)=>`<li><b class="${i===1?'now':''}">${d}</b><span>${t}</span></li>`).join('');
+  $('check').innerHTML=CHECK.map((c,i)=>`<li><label><input type="checkbox" id="ck${i}" data-i="${i}"${store.check[i]?' checked':''}><span>${c}</span></label></li>`).join('');
+  drawTrace();
+}
+$('check').addEventListener('change',e=>{const i=e.target.dataset.i;if(i==null)return;store.check[i]=e.target.checked;save();});
+
+// module quiz
+let cur=null,ans={};
+function quizHTML(list,mode,A){
+  return list.map((q,n)=>{
+    const a=A[n];
+    const opts=q[2].map((o,k)=>{
+      let cls='opt';
+      if(mode==='mod'&&a!=null){if(k===q[3])cls+=' right';else if(k===a)cls+=' wrong';}
+      if(mode==='exam'&&a===k)cls+=' sel';
+      if(mode==='review'){if(k===q[3])cls+=' right';else if(k===a)cls+=' wrong';}
+      const dis=(mode==='mod'&&a!=null)||mode==='review';
+      return `<button class="${cls}" data-n="${n}" data-k="${k}"${dis?' disabled':''}><span class="k">${'ABCD'[k]}</span><span>${esc(o)}</span></button>`;
+    }).join('');
+    const show=(mode==='mod'&&a!=null)||mode==='review';
+    const ok=a===q[3];
+    const tag=mode!=='mod'?` <span class="tag">· ${MODS.find(m=>m.id===q[0]).name}</span>`:'';
+    return `<div class="q"><div class="stem">${n+1}. ${esc(q[1])}${tag}</div><div class="opts">${opts}</div>${show?`<div class="why${ok?'':' no'}"><b>${ok?'Correct.':(a==null?'Not answered.':'Not quite.')}</b> ${esc(q[4])}</div>`:''}</div>`;
+  }).join('');
+}
+function renderQuiz(){
+  const list=byMod(cur.id),done=Object.keys(ans).length,right=list.filter((q,n)=>ans[n]===q[3]).length;
+  $('p-quiz').innerHTML=`<div class="bar sticky"><span class="score">${right} / ${list.length}</span><span class="small">${done} answered · best ${best(cur.id)}%</span><button class="btn" id="qreset">Start again</button></div>${quizHTML(list,'mod',ans)}${done===list.length?`<p><b>Finished: ${Math.round(right/list.length*100)}%.</b> ${right/list.length>=.8?'Well done. Try the practice exam next.':'Reread the notes for the questions you missed, then try again.'}</p>`:''}`;
+}
+$('p-quiz').addEventListener('click',e=>{
+  if(e.target.closest('#qreset')){ans={};renderQuiz();return;}
+  const b=e.target.closest('.opt');if(!b||b.disabled)return;
+  const n=+b.dataset.n;if(ans[n]!=null)return;ans[n]=+b.dataset.k;
+  const list=byMod(cur.id);
+  if(Object.keys(ans).length===list.length){const sc=Math.round(list.filter((q,i)=>ans[i]===q[3]).length/list.length*100);if(sc>best(cur.id)){store.best[cur.id]=sc;save();}}
+  renderQuiz();
+});
+
+function setTab(t){
+  ['notes','sheet','quiz'].forEach(x=>{$('p-'+x).hidden=x!==t;$('t-'+x).setAttribute('aria-selected',x===t);});
+}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)setTab(b.dataset.t);});
+
+function renderMod(m){
+  cur=m;ans={};
+  $('m-title').textContent=m.name;$('m-sub').textContent=m.sub;
+  $('p-notes').innerHTML=m.notes+`<p style="margin-top:28px"><button class="btn pri" id="goquiz">Take the ${m.name} quiz</button></p>`;
+  $('p-sheet').innerHTML=`<div class="scroll"><table class="stack"><thead><tr><th>Command or idea</th><th>What it means</th></tr></thead><tbody>${m.sheet.map(([a,b])=>`<tr><td data-l="Item"><code>${esc(a)}</code></td><td data-l="Meaning">${esc(b)}</td></tr>`).join('')}</tbody></table></div>`;
+  renderQuiz();setTab('notes');
+}
+$('p-notes').addEventListener('click',e=>{if(e.target.id==='goquiz'){setTab('quiz');window.scrollTo(0,0);}});
+
+// practice exam
+let ex=null,timer=null,xa={};
+function newExam(){
+  const pool=Q.map((q,i)=>i);for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+  ex={qs:pool.slice(0,30).map(i=>Q[i]),end:Date.now()+45*60e3,done:false};xa={};delete $('exam').dataset.warn;
+  clearInterval(timer);timer=setInterval(tick,1000);renderExam();
+}
+function tick(){
+  if(!ex||ex.done){clearInterval(timer);return;}
+  const left=ex.end-Date.now();
+  if(left<=0){submitExam();return;}
+  const el=$('exclock');if(el)el.textContent=`${Math.floor(left/6e4)}:${String(Math.floor(left/1e3)%60).padStart(2,'0')} left`;
+}
+function submitExam(){
+  ex.done=true;clearInterval(timer);
+  const sc=Math.round(ex.qs.filter((q,n)=>xa[n]===q[3]).length/ex.qs.length*100);
+  if(sc>(store.best.exam||0)){store.best.exam=sc;save();}
+  renderExam();window.scrollTo(0,0);
+}
+function renderExam(){
+  const box=$('exam');
+  if(!ex){box.innerHTML=`<p><button class="btn pri" id="exstart">Start the practice exam</button></p><p class="small">Best score so far: ${store.best.exam||0}%.</p>`;return;}
+  const right=ex.qs.filter((q,n)=>xa[n]===q[3]).length,done=Object.keys(xa).length;
+  if(!ex.done){
+    box.innerHTML=`<div class="bar sticky"><span class="score" id="exclock">45:00 left</span><span class="small">${done} of 30 answered</span><button class="btn pri" id="exsubmit">Submit</button></div>${quizHTML(ex.qs,'exam',xa)}<p><button class="btn pri" id="exsubmit2">Submit answers</button></p>`;
+    tick();return;
+  }
+  const by=MODS.map(m=>{const qs=ex.qs.map((q,n)=>[q,n]).filter(([q])=>q[0]===m.id);return [m,qs.length,qs.filter(([q,n])=>xa[n]===q[3]).length];}).filter(r=>r[1]);
+  box.innerHTML=`<div class="bar"><span class="score">${right} / 30 · ${Math.round(right/30*100)}%</span><button class="btn pri" id="exstart">New attempt</button></div><div class="res">${by.map(([m,t,r])=>`<div><span class="small">${m.name}</span><b>${r} / ${t}</b><div class="meter"><i style="width:${r/t*100}%;background:${m.color}"></i></div></div>`).join('')}</div><h2 style="margin-top:24px">Review</h2>${quizHTML(ex.qs,'review',xa)}`;
+}
+$('exam').addEventListener('click',e=>{
+  if(e.target.closest('#exstart')){newExam();return;}
+  if(e.target.closest('#exsubmit,#exsubmit2')){const left=30-Object.keys(xa).length;if(left&&!$('exam').dataset.warn){$('exam').dataset.warn=1;e.target.textContent=`${left} unanswered. Submit anyway?`;return;}delete $('exam').dataset.warn;submitExam();return;}
+  const b=e.target.closest('.opt');if(!b||b.disabled||!ex||ex.done)return;
+  xa[+b.dataset.n]=+b.dataset.k;
+  b.parentElement.querySelectorAll('.opt').forEach(o=>o.classList.toggle('sel',o===b));
+  const s=$('exam').querySelector('.bar .small');if(s)s.textContent=`${Object.keys(xa).length} of 30 answered`;
+});
+
+function route(){
+  const h=location.hash.slice(1)||'home';
+  const m=MODS.find(x=>x.id===h);
+  $('view-home').hidden=!(h==='home'||(!m&&h!=='exam'));
+  $('view-mod').hidden=!m;$('view-exam').hidden=h!=='exam';
+  nav(m||h==='exam'?h:'home');
+  if(m)renderMod(m);else if(h==='exam')renderExam();else renderHome();
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+countdown();setInterval(countdown,30000);
+route();
+}
+</script>
+</body>
+</html>
